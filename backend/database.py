@@ -1,10 +1,16 @@
 import sqlite3
+import os
 from contextlib import contextmanager
 from pathlib import Path
 
 
 # Путь к файлу базы данных
-DATABASE_PATH = Path(__file__).resolve().parent / "cinemate.db"
+DATABASE_PATH = Path(
+    os.getenv(
+        "DATABASE_PATH",
+        str(Path(__file__).resolve().parent / "cinemate.db")
+    )
+)
 
 
 # Создание подключения к базе данных
@@ -19,6 +25,8 @@ def get_connection():
     connection.execute("PRAGMA foreign_keys = ON")
 
     return connection
+
+
 
 # Управление подключением с автоматическим закрытием
 @contextmanager
@@ -39,7 +47,6 @@ def connection_scope():
 def init_db():
 
     connection = get_connection()
-    
     try:
 
         connection.executescript("""

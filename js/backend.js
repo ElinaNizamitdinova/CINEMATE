@@ -1,6 +1,8 @@
 
 // Адрес собственного сервера CINEMATE
-const BACKEND_URL = "http://127.0.0.1:8000/api";
+const BACKEND_URL = window.location.port === "5500"
+    ? "http://127.0.0.1:8000/api"
+    : "/api";
 
 // Ключ для хранения JWT-токена
 const AUTH_TOKEN_KEY = "cinemateToken";

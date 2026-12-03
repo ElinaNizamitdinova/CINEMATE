@@ -7,6 +7,8 @@ import jwt
 from dotenv import load_dotenv
 
 from fastapi import Depends, FastAPI, HTTPException
+from fastapi.responses import FileResponse
+from fastapi.staticfiles import StaticFiles
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from pydantic import BaseModel, EmailStr, Field
@@ -104,6 +106,8 @@ async def lifespan(app: FastAPI):
 
     yield
 
+# Корневая папка проекта CINEMATE
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Создаём приложение CINEMATE API
 app = FastAPI(
@@ -113,6 +117,10 @@ app = FastAPI(
     lifespan=lifespan
 )
 
+# Подключаем статические файлы
+app.mount("/css", StaticFiles(directory=BASE_DIR / "css"), name="css")
+app.mount("/js", StaticFiles(directory=BASE_DIR / "js"), name="js")
+app.mount("/images", StaticFiles(directory=BASE_DIR / "images"), name="images")
 
 # Разрешаем взаимодействие с frontend
 origins = [
@@ -287,6 +295,30 @@ def get_ratings(current_user = Depends(get_current_user)):
         ).fetchall()
 
     return [dict(rating) for rating in ratings]    
+
+
+# Главная страница
+@app.get("/", include_in_schema=False)
+def serve_home():
+    return FileResponse(BASE_DIR / "index.html")
+
+
+# Остальные страницы сайта
+@app.get("/{page_name}.html", include_in_schema=False)
+def serve_page(page_name: str):
+    allowed_pages = {
+        "index",
+        "catalog",
+        "movie",
+        "watchlist",
+        "contacts",
+        "auth",
+    }
+
+    if page_name not in allowed_pages:
+        raise HTTPException(status_code=404, detail="Страница не найдена")
+
+    return FileResponse(BASE_DIR / f"{page_name}.html")
 
 # Проверка работоспособности сервера
 @app.get("/api/health")
